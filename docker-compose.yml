@@ -9,6 +9,8 @@ services:
     restart: always
     group_add:
       - "993"  # Add KVM group for /dev/kvm access
+    volumes:
+      - ./emulator-patch/emulator.py:/home/androidusr/docker-android/cli/src/device/emulator.py:ro
     devices:
       - /dev/kvm:/dev/kvm
     environment:
@@ -29,10 +31,7 @@ services:
     tty: true
     stdin_open: true
     volumes:
-      # Mount your actual source code
-      - ./src:/workspace/src
-      # Mount scripts for the agent to use
-      - ./agent-scripts:/workspace/scripts
+      - ./workspace:/workspace
       # CACHE: Mount Gradle cache so builds take seconds, not minutes
       - gradle_cache:/root/.gradle
     environment:
