@@ -1,0 +1,36 @@
+{
+  "name": "Android Agent Sandbox",
+  "dockerComposeFile": "../docker-compose.yml",
+  "service": "agent",
+  "workspaceFolder": "/workspace",
+
+  // Start containers on host before attaching (no-op if already running)
+  "initializeCommand": "docker compose -f ${localWorkspaceFolder}/docker-compose.yml up -d",
+  "runServices": ["emulator", "agent"],
+
+  // Forward the noVNC port so you can watch the emulator in your browser
+  "forwardPorts": [6080],
+  "portsAttributes": {
+    "6080": {
+      "label": "Emulator noVNC",
+      "onAutoForward": "notify"
+    }
+  },
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "mathiasfrohlich.Kotlin",
+        "vscjava.vscode-java-pack",
+        "redhat.java"
+      ],
+      "settings": {
+        "terminal.integrated.defaultProfile.linux": "bash",
+        "java.home": "/usr/lib/jvm/java-17-openjdk-amd64"
+      }
+    }
+  },
+
+  // Verify ADB bridge to emulator on container start
+  "postStartCommand": "adb connect emulator:5555 && adb devices"
+}
